@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">ShiftCal</string>
+    <string name="widget_monthly_label">ShiftCal Month Grid</string>
+    <string name="widget_monthly_description">Glanceable monthly calendar colored by your shifts with event indicators</string>
+    <string name="widget_upcoming_label">ShiftCal Upcoming Shifts</string>
+    <string name="widget_upcoming_description">Next 6 days of your shifts and Google Calendar events at a glance</string>
+</resources>
