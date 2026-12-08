@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,9 +37,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -235,6 +239,11 @@ fun ShiftCalApp(
                             .fillMaxWidth()
                             .weight(1f),
                     ) {
+                        val periodSwipeModifier = Modifier.calendarPeriodSwipe(
+                            onSwipeRightNext = { viewModel.nextPeriod() },
+                            onSwipeLeftPrevious = { viewModel.previousPeriod() },
+                        )
+
                         when (state.viewMode) {
                             CalendarViewMode.MONTH -> {
                                 Column(modifier = Modifier.fillMaxSize()) {
@@ -247,7 +256,8 @@ fun ShiftCalApp(
                                         onDateClick = { viewModel.onDateTappedInMonth(it) },
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .weight(1f),
+                                            .weight(1f)
+                                            .then(periodSwipeModifier),
                                     )
                                     ShiftPaintBar(
                                         visible = state.isPaintMode,
@@ -271,6 +281,7 @@ fun ShiftCalApp(
                                     schedules = state.schedules,
                                     onDayHeaderClick = { date -> viewModel.selectDate(date, openSheet = true) },
                                     onEventClick = { ev -> editingEvent = ev },
+                                    modifier = periodSwipeModifier,
                                 )
                             }
 
@@ -281,6 +292,7 @@ fun ShiftCalApp(
                                     onEditShiftClick = { viewModel.selectDate(state.selectedDate, openSheet = true) },
                                     onAddEventClick = { showNewEventDialog = true },
                                     onEventClick = { ev -> editingEvent = ev },
+                                    modifier = periodSwipeModifier,
                                 )
                             }
                         }
@@ -394,5 +406,31 @@ fun ShiftCalApp(
                 },
             )
         }
+    }
+}
+
+private fun Modifier.calendarPeriodSwipe(
+    onSwipeRightNext: () -> Unit,
+    onSwipeLeftPrevious: () -> Unit,
+): Modifier = composed {
+    val currentRight by rememberUpdatedState(onSwipeRightNext)
+    val currentLeft by rememberUpdatedState(onSwipeLeftPrevious)
+    pointerInput(Unit) {
+        val thresholdPx = 64.dp.toPx()
+        var totalDragX = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { totalDragX = 0f },
+            onHorizontalDrag = { _, dragAmount ->
+                totalDragX += dragAmount
+            },
+            onDragCancel = { totalDragX = 0f },
+            onDragEnd = {
+                when {
+                    totalDragX >= thresholdPx -> currentRight()
+                    totalDragX <= -thresholdPx -> currentLeft()
+                }
+                totalDragX = 0f
+            },
+        )
     }
 }

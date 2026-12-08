@@ -16,6 +16,20 @@ struct ContentView: View {
 
     private var isDark: Bool { colorScheme == .dark }
 
+    private var periodSwipeGesture: some Gesture {
+        DragGesture(minimumDistance: 28, coordinateSpace: .local)
+            .onEnded { value in
+                let dx = value.translation.width
+                let dy = value.translation.height
+                guard abs(dx) > 55, abs(dx) > abs(dy) * 1.25 else { return }
+                if dx > 0 {
+                    store.nextPeriod()
+                } else {
+                    store.previousPeriod()
+                }
+            }
+    }
+
     private var periodTitle: String {
         let fmt = DateFormatter()
         switch store.viewMode {
@@ -127,6 +141,7 @@ struct ContentView: View {
                             }
                         }
                     )
+                    .simultaneousGesture(periodSwipeGesture)
 
                     if store.isPaintMode {
                         ShiftPaintBar(
@@ -154,6 +169,7 @@ struct ContentView: View {
                         },
                         onEventTap: { ev in editingEvent = ev }
                     )
+                    .simultaneousGesture(periodSwipeGesture)
 
                 case .day:
                     DayTimelineView(
@@ -163,6 +179,7 @@ struct ContentView: View {
                         onAddEvent: { showNewEventSheet = true },
                         onEventTap: { ev in editingEvent = ev }
                     )
+                    .simultaneousGesture(periodSwipeGesture)
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: store.isPaintMode)
