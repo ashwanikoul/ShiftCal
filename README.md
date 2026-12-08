@@ -1,24 +1,44 @@
-# ShiftCal
+# ShiftCal (Android & iOS)
 
-A shift-first native Android calendar app built with **Kotlin & Jetpack Compose** (Material 3) that colors each day by your shift, stacks color-coded Google Calendar event tabs underneath, and syncs two-way through Android's built-in **Calendar Provider**.
+A shift-first native calendar app for **Android (Kotlin + Jetpack Compose)** and **iOS (Swift + SwiftUI + EventKit + WidgetKit)** that colors each day by your shift, stacks color-coded Google Calendar event tabs underneath, and syncs two-way offline-first.
 
-## Features
+## Features (Android & iOS)
 
 - **Glanceable Monthly View**: Full-cell soft pastel shift fills tuned for Light & Dark themes, compact shift badges, overnight `☾` & next-morning continuation cues (`→06:00`), optional secondary tags (`OC`, `OT`, or custom), and stacked color-coded Google Calendar event tabs.
 - **Tap-to-Paint Shift Mode**: Pick a saved shift preset, secondary tag, or eraser and tap dates rapidly to schedule an entire month in seconds, with multi-step Undo.
 - **Per-Day Presets & Custom Ad-Hoc Shifts**: Tap any day to open the Day Detail Sheet to switch presets, attach secondary tags, create one-off custom shifts, or manage events.
-- **Two-Way Google Calendar Sync & Auto-Matching**: Syncs offline-first across all Google Calendar accounts on your device via Android `CalendarContract` with live `ContentObserver` updates. Automatically matches incoming Google Calendar events to your shift presets by name or custom keywords and deduplicates them from event tabs.
+- **Two-Way Google Calendar Sync & Auto-Matching**:
+  - **Android**: Uses Android's built-in Calendar Provider (`CalendarContract`) with live `ContentObserver` updates.
+  - **iOS**: Uses Apple's **EventKit (`EKEventStore`)**, automatically syncing two-way with every Google account added in *iPhone Settings → Apps → Calendar → Calendar Accounts* (zero OAuth setup).
+  - Automatically matches incoming Google Calendar events to your shift presets by name or custom keywords and deduplicates them from event tabs.
 - **Week & Day 24-Hour Timelines**: Shaded shift background bands (including overnight wrap-around into the next morning), foreground event blocks, and live current-time line.
-- **Dynamic Day & Date App Icon**: Automatically displays today's weekday (`MON`–`SUN`) and date (`1`–`31`) on the Android launcher icon with midnight rollover.
-- **Home Screen Widgets & Smart Reminders**: Two resizable Jetpack Glance widgets (**Month Grid** and **Upcoming Shifts**) plus configurable per-preset shift reminders via `AlarmManager` & `WorkManager`.
-- **Light, Dark & Follow System Themes**: Switch themes in **Settings → Display** with optional Material You dynamic colors.
+- **Home Screen Widgets & Smart Reminders**:
+  - **Android**: Jetpack Glance Month Grid & Upcoming Shifts widgets, `AlarmManager` shift reminders, and a dynamic day-and-date launcher icon (`MON`–`SUN` × `1`–`31`).
+  - **iOS**: WidgetKit **Today Live Tile** (auto-updates at midnight), **Month Grid**, and **Upcoming Shifts** widgets plus `UNUserNotificationCenter` shift reminders.
+- **Light, Dark & Follow System Themes**: Switch themes in **Settings → Display**.
 
-## Building
+---
 
-Requires **JDK 17** and **Android SDK 36** (`minSdk 26`, `targetSdk 36`, compatible through Android 17).
+## Building Android
+
+Requires **JDK 17** and **Android SDK 36** (`minSdk 26`, `targetSdk 36`, compatible through Android 17):
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
-The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+Debug APK output: `app/build/outputs/apk/debug/app-debug.apk` (or download from [Releases](https://github.com/ashwanikoul/ShiftCal/releases)).
+
+## Building iOS (`ios/`)
+
+Requires **Xcode 16+** (iOS 17+ target) and **XcodeGen** (`brew install xcodegen`):
+
+```bash
+# Run core domain unit tests
+swift test --package-path ios/ShiftCalCore
+
+# Generate Xcode project and open in Xcode
+cd ios && xcodegen generate && open ShiftCal.xcodeproj
+```
+
+Select your Apple ID under **Signing & Capabilities** for both the `ShiftCal` and `ShiftCalWidgets` targets (updating the App Group ID if needed), then press **Run** to install onto your iPhone or Simulator.

@@ -1,0 +1,38 @@
+name: iOS Build & Test
+
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-build.yml'
+  pull_request:
+    paths:
+      - 'ios/**'
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run ShiftCalCore unit tests
+        run: swift test --package-path ios/ShiftCalCore
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate ShiftCal.xcodeproj
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build ShiftCal iOS App + WidgetKit Extension
+        working-directory: ios
+        run: |
+          xcodebuild build \
+            -project ShiftCal.xcodeproj \
+            -scheme ShiftCal \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO

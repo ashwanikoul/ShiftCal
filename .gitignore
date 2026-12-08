@@ -12,3 +12,7 @@ local.properties
 *.hprof
 *.apk
 *.aab
+ios/ShiftCalCore/.build/
+ios/ShiftCal.xcodeproj/
+ios/DerivedData/
+ios_gen_icon.swift
