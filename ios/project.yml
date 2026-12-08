@@ -20,6 +20,16 @@ targets:
           - ShiftCal.entitlements
     info:
       path: ShiftCal/Info.plist
+      properties:
+        CFBundleDisplayName: ShiftCal
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSCalendarsFullAccessUsageDescription: ShiftCal syncs your shifts and displays your Google and iCloud calendar events under each date.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ashwanikoul.shiftcal
@@ -45,6 +55,12 @@ targets:
       - path: ShiftCal/Data/LocalStore.swift
     info:
       path: ShiftCalWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: ShiftCal Widgets
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ashwanikoul.shiftcal.widgets
