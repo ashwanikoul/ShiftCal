@@ -30,6 +30,18 @@ struct ContentView: View {
             }
     }
 
+    private var todayDayLabel: String {
+        let fmt = DateFormatter()
+        fmt.dateFormat = "EEEE"
+        return fmt.string(from: Date())
+    }
+
+    private var todayDateLabel: String {
+        let fmt = DateFormatter()
+        fmt.dateFormat = "d MMM yyyy"
+        return fmt.string(from: Date())
+    }
+
     private var periodTitle: String {
         let fmt = DateFormatter()
         switch store.viewMode {
@@ -43,7 +55,7 @@ struct ContentView: View {
             let last = days.last.map { fmt.string(from: $0.toDate()) } ?? ""
             return "\(first) – \(last)"
         case .day:
-            fmt.dateFormat = "EEE, MMM d"
+            fmt.dateFormat = "EEE, MMM d, yyyy"
             return fmt.string(from: store.selectedDay.toDate())
         }
     }
@@ -51,29 +63,35 @@ struct ContentView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
-                // Top Bar
-                HStack(spacing: 6) {
-                    Button { store.previousPeriod() } label: {
-                        Image(systemName: "chevron.left").font(.body.weight(.semibold))
-                    }
-                    .frame(width: 30, height: 34)
-
-                    Text(periodTitle)
-                        .font(.headline.weight(.bold))
+                // Top Bar: Today's Day & Date Box (tap to jump to Today) + Paint + Settings
+                HStack(spacing: 8) {
+                    Button { store.jumpToToday() } label: {
+                        HStack(spacing: 6) {
+                            Text(todayDayLabel)
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(ShiftPalette.brandPrimary(isDark: isDark))
+                            Text("·")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            Text(todayDateLabel)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                        }
                         .lineLimit(1)
-
-                    Button { store.nextPeriod() } label: {
-                        Image(systemName: "chevron.right").font(.body.weight(.semibold))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color.secondary.opacity(isDark ? 0.20 : 0.12))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .strokeBorder(Color.secondary.opacity(0.28), lineWidth: 1)
+                        )
                     }
-                    .frame(width: 30, height: 34)
+                    .buttonStyle(.plain)
 
                     Spacer()
-
-                    Button { store.jumpToToday() } label: {
-                        Image(systemName: "calendar")
-                            .font(.body)
-                    }
-                    .frame(width: 34, height: 34)
 
                     Button { store.togglePaintMode() } label: {
                         Image(systemName: "paintbrush.pointed.fill")
@@ -143,21 +161,6 @@ struct ContentView: View {
                     )
                     .simultaneousGesture(periodSwipeGesture)
 
-                    if store.isPaintMode {
-                        ShiftPaintBar(
-                            presets: store.presets,
-                            secondaryTags: store.secondaryTags,
-                            activeBrush: store.resolvedActiveBrush,
-                            undoCount: store.undoStack.count,
-                            onSelectBrush: { store.activeBrush = $0 },
-                            onNewPreset: { showNewPresetSheet = true },
-                            onNewTag: { showNewTagSheet = true },
-                            onUndo: { store.undoLastPaint() },
-                            onDone: { store.togglePaintMode() }
-                        )
-                        .transition(.move(edge: .bottom))
-                    }
-
                 case .week:
                     WeekTimelineView(
                         weekDays: store.weekDays,
@@ -180,6 +183,47 @@ struct ContentView: View {
                         onEventTap: { ev in editingEvent = ev }
                     )
                     .simultaneousGesture(periodSwipeGesture)
+                }
+
+                // Bottom Month / Week / Day Navigation Bar
+                VStack(spacing: 0) {
+                    Divider()
+                    HStack {
+                        Button { store.previousPeriod() } label: {
+                            Image(systemName: "chevron.left")
+                                .font(.body.weight(.semibold))
+                                .frame(width: 38, height: 36)
+                        }
+                        Spacer()
+                        Text(periodTitle)
+                            .font(.headline.weight(.bold))
+                            .lineLimit(1)
+                        Spacer()
+                        Button { store.nextPeriod() } label: {
+                            Image(systemName: "chevron.right")
+                                .font(.body.weight(.semibold))
+                                .frame(width: 38, height: 36)
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 4)
+                    .background(Color.secondary.opacity(isDark ? 0.12 : 0.06))
+                }
+
+                // Tap-to-paint bottom bar (Month Paint Mode)
+                if store.viewMode == .month && store.isPaintMode {
+                    ShiftPaintBar(
+                        presets: store.presets,
+                        secondaryTags: store.secondaryTags,
+                        activeBrush: store.resolvedActiveBrush,
+                        undoCount: store.undoStack.count,
+                        onSelectBrush: { store.activeBrush = $0 },
+                        onNewPreset: { showNewPresetSheet = true },
+                        onNewTag: { showNewTagSheet = true },
+                        onUndo: { store.undoLastPaint() },
+                        onDone: { store.togglePaintMode() }
+                    )
+                    .transition(.move(edge: .bottom))
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: store.isPaintMode)

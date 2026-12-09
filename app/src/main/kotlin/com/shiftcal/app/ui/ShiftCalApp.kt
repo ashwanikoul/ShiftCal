@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,14 +14,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +32,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -61,6 +64,7 @@ import com.shiftcal.app.ui.settings.SettingsScreen
 import com.shiftcal.app.ui.theme.ShiftCalTheme
 import com.shiftcal.app.ui.timeline.DayTimelineView
 import com.shiftcal.app.ui.timeline.WeekTimelineView
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -133,49 +137,48 @@ fun ShiftCalApp(
             Scaffold(
                 snackbarHost = { SnackbarHost(snackbarHostState) },
                 topBar = {
+                    val today = LocalDate.now()
+                    val todayDayText = today.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault()))
+                    val todayDateText = today.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault()))
                     TopAppBar(
                         title = {
-                            val titleText = when (state.viewMode) {
-                                CalendarViewMode.MONTH -> state.displayedMonth.format(
-                                    DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()),
-                                )
-                                CalendarViewMode.WEEK -> {
-                                    val week = state.weekDates
-                                    val fmt = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
-                                    "${week.first().format(fmt)} – ${week.last().format(fmt)}"
-                                }
-                                CalendarViewMode.DAY -> state.selectedDate.format(
-                                    DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault()),
-                                )
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            Surface(
+                                onClick = { viewModel.jumpToToday() },
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                border = BorderStroke(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f),
+                                ),
                             ) {
-                                IconButton(
-                                    onClick = { viewModel.previousPeriod() },
-                                    modifier = Modifier.size(32.dp),
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
-                                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous")
-                                }
-                                Text(
-                                    text = titleText,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                )
-                                IconButton(
-                                    onClick = { viewModel.nextPeriod() },
-                                    modifier = Modifier.size(32.dp),
-                                ) {
-                                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next")
+                                    Text(
+                                        text = todayDayText,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        maxLines = 1,
+                                    )
+                                    Text(
+                                        text = "·",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = todayDateText,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                    )
                                 }
                             }
                         },
                         actions = {
-                            IconButton(onClick = { viewModel.jumpToToday() }) {
-                                Icon(Icons.Default.Today, contentDescription = "Today")
-                            }
                             FilledIconToggleButton(
                                 checked = state.isPaintMode,
                                 onCheckedChange = { viewModel.togglePaintMode() },
@@ -234,6 +237,20 @@ fun ShiftCalApp(
                     }
 
                     // Active Calendar View
+                    val periodTitleText = when (state.viewMode) {
+                        CalendarViewMode.MONTH -> state.displayedMonth.format(
+                            DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()),
+                        )
+                        CalendarViewMode.WEEK -> {
+                            val week = state.weekDates
+                            val fmt = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
+                            "${week.first().format(fmt)} – ${week.last().format(fmt)}"
+                        }
+                        CalendarViewMode.DAY -> state.selectedDate.format(
+                            DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.getDefault()),
+                        )
+                    }
+
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -246,32 +263,17 @@ fun ShiftCalApp(
 
                         when (state.viewMode) {
                             CalendarViewMode.MONTH -> {
-                                Column(modifier = Modifier.fillMaxSize()) {
-                                    MonthGridView(
-                                        displayedMonth = state.displayedMonth,
-                                        weekStartDay = state.preferences.weekStartDay,
-                                        selectedDate = state.selectedDate,
-                                        schedules = state.schedules,
-                                        isPaintMode = state.isPaintMode,
-                                        onDateClick = { viewModel.onDateTappedInMonth(it) },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .weight(1f)
-                                            .then(periodSwipeModifier),
-                                    )
-                                    ShiftPaintBar(
-                                        visible = state.isPaintMode,
-                                        presets = state.presets,
-                                        secondaryTags = state.secondaryTags,
-                                        activeBrush = state.activeBrush,
-                                        undoCount = state.undoStack.size,
-                                        onSelectBrush = { viewModel.selectBrush(it) },
-                                        onNewPresetClick = { showNewPresetDialog = true },
-                                        onNewTagClick = { showNewTagDialog = true },
-                                        onUndoClick = { viewModel.undoLastPaint() },
-                                        onDoneClick = { viewModel.togglePaintMode() },
-                                    )
-                                }
+                                MonthGridView(
+                                    displayedMonth = state.displayedMonth,
+                                    weekStartDay = state.preferences.weekStartDay,
+                                    selectedDate = state.selectedDate,
+                                    schedules = state.schedules,
+                                    isPaintMode = state.isPaintMode,
+                                    onDateClick = { viewModel.onDateTappedInMonth(it) },
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .then(periodSwipeModifier),
+                                )
                             }
 
                             CalendarViewMode.WEEK -> {
@@ -296,6 +298,64 @@ fun ShiftCalApp(
                                 )
                             }
                         }
+                    }
+
+                    // Bottom Month / Week / Day Navigation Bar
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                IconButton(
+                                    onClick = { viewModel.previousPeriod() },
+                                    modifier = Modifier.size(38.dp),
+                                ) {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                        contentDescription = "Previous",
+                                    )
+                                }
+                                Text(
+                                    text = periodTitleText,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                )
+                                IconButton(
+                                    onClick = { viewModel.nextPeriod() },
+                                    modifier = Modifier.size(38.dp),
+                                ) {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                        contentDescription = "Next",
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Tap-to-paint bottom bar (shown in Month Paint Mode)
+                    if (state.viewMode == CalendarViewMode.MONTH) {
+                        ShiftPaintBar(
+                            visible = state.isPaintMode,
+                            presets = state.presets,
+                            secondaryTags = state.secondaryTags,
+                            activeBrush = state.activeBrush,
+                            undoCount = state.undoStack.size,
+                            onSelectBrush = { viewModel.selectBrush(it) },
+                            onNewPresetClick = { showNewPresetDialog = true },
+                            onNewTagClick = { showNewTagDialog = true },
+                            onUndoClick = { viewModel.undoLastPaint() },
+                            onDoneClick = { viewModel.togglePaintMode() },
+                        )
                     }
                 }
             }
