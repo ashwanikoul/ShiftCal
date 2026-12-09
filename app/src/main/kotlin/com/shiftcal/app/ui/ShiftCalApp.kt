@@ -5,6 +5,8 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,9 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -45,6 +44,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -197,30 +198,49 @@ fun ShiftCalApp(
                         .fillMaxSize()
                         .padding(innerPadding),
                 ) {
-                    // View Mode Switcher (Month | Week | Day)
-                    Box(
+                    // iOS-style Segmented View Mode Switcher (Month | Week | Day)
+                    val modes = CalendarViewMode.entries
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
-                        contentAlignment = Alignment.Center,
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
-                        val modes = CalendarViewMode.entries
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                            modes.forEachIndexed { idx, mode ->
-                                SegmentedButton(
-                                    selected = state.viewMode == mode,
-                                    onClick = { viewModel.setViewMode(mode) },
-                                    shape = SegmentedButtonDefaults.itemShape(index = idx, count = modes.size),
-                                    label = {
-                                        Text(
-                                            when (mode) {
-                                                CalendarViewMode.MONTH -> "Month"
-                                                CalendarViewMode.WEEK -> "Week"
-                                                CalendarViewMode.DAY -> "Day"
-                                            },
-                                        )
-                                    },
-                                )
+                        modes.forEach { mode ->
+                            val isSelected = state.viewMode == mode
+                            Surface(
+                                color = if (isSelected) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
+                                shadowElevation = if (isSelected) 1.dp else 0.dp,
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { viewModel.setViewMode(mode) },
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 7.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = when (mode) {
+                                            CalendarViewMode.MONTH -> "Month"
+                                            CalendarViewMode.WEEK -> "Week"
+                                            CalendarViewMode.DAY -> "Day"
+                                        },
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                        color = if (isSelected) {
+                                            MaterialTheme.colorScheme.onSurface
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                    )
+                                }
                             }
                         }
                     }

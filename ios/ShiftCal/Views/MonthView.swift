@@ -22,29 +22,32 @@ struct MonthGridView: View {
         let weekdayLabels = ShiftTimeUtils.orderedWeekdayShortLabels(weekStartDay: weekStartDay)
 
         VStack(spacing: 0) {
-            // Weekday header strip
+            // Weekday header strip (iOS-style uppercase)
             HStack(spacing: 0) {
                 ForEach(weekdayLabels, id: \.self) { label in
                     let isWeekend = (label == "Sat" || label == "Sun")
-                    Text(label)
-                        .font(.caption2.weight(.semibold))
+                    Text(label.uppercased())
+                        .font(.system(size: 10, weight: .semibold))
+                        .tracking(0.5)
                         .foregroundStyle(isWeekend ? ShiftPalette.brandPrimary(isDark: isDark) : .secondary)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 5)
+                        .padding(.vertical, 6)
                 }
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 6)
 
-            Divider()
+            Divider().opacity(0.6)
 
-            // Full-height responsive month grid
+            // Full-height responsive month grid with subtle iOS row hairlines
             GeometryReader { geo in
-                let rowSpacing: CGFloat = 3
-                let totalSpacing = rowSpacing * CGFloat(max(weeks.count - 1, 0))
-                let cellHeight = max(60, (geo.size.height - totalSpacing - 4) / CGFloat(max(weeks.count, 1)))
+                let rowPadding: CGFloat = 4
+                let cellHeight = max(62, (geo.size.height - rowPadding * CGFloat(weeks.count)) / CGFloat(max(weeks.count, 1)))
 
-                VStack(spacing: rowSpacing) {
-                    ForEach(Array(weeks.enumerated()), id: \.offset) { _, week in
+                VStack(spacing: 0) {
+                    ForEach(Array(weeks.enumerated()), id: \.offset) { rowIdx, week in
+                        if rowIdx > 0 {
+                            Divider().opacity(0.4)
+                        }
                         HStack(spacing: 3) {
                             ForEach(week, id: \.self) { day in
                                 let isCurrentMonth = (day.year == displayedMonth.year && day.month == displayedMonth.month)
@@ -65,10 +68,10 @@ struct MonthGridView: View {
                                 }
                             }
                         }
+                        .padding(.vertical, 2)
                     }
                 }
-                .padding(.horizontal, 3)
-                .padding(.vertical, 2)
+                .padding(.horizontal, 4)
             }
         }
     }
@@ -85,87 +88,87 @@ private struct MonthDayCell: View {
 
     var body: some View {
         let shift = schedule.primaryShift
-        let baseSurface = isDark ? Color(argb: 0xFF0E1317) : Color.white
         let cellBg: Color = shift.map {
             ShiftPalette.pastelCellBackground(hex: $0.colorHex, isDark: isDark)
-        } ?? baseSurface
+        } ?? .clear
 
         let borderColor: Color = {
-            if isSelected && !isPaintMode { return ShiftPalette.brandPrimary(isDark: isDark) }
-            if isToday { return ShiftPalette.brandPrimary(isDark: isDark).opacity(0.65) }
-            if let s = shift { return ShiftPalette.pastelCellBorder(hex: s.colorHex, isDark: isDark) }
-            return Color.secondary.opacity(0.22)
+            if isSelected && !isPaintMode { return ShiftPalette.brandPrimary(isDark: isDark).opacity(0.85) }
+            if let s = shift { return ShiftPalette.pastelCellBorder(hex: s.colorHex, isDark: isDark).opacity(0.6) }
+            return .clear
         }()
 
-        let borderWidth: CGFloat = (isSelected && !isPaintMode) ? 1.6 : (isToday ? 1.2 : 0.6)
+        let borderWidth: CGFloat = (isSelected && !isPaintMode) ? 1.25 : (shift != nil ? 0.5 : 0)
         let tagCode = shift?.secondaryTagCode ?? schedule.secondaryTagOnly?.shortCode
         let tagColor = shift?.secondaryTagColorHex ?? schedule.secondaryTagOnly?.colorHex
-        let maxTabs = (tagCode != nil && !tagCode!.isEmpty) ? 4 : 5
+        let hasShiftRow = shift != nil || (tagCode != nil && !tagCode!.isEmpty)
+        let hasSpill = schedule.overnightSpilloverFromPreviousDay != nil
+        let maxTabs = (hasShiftRow && hasSpill) ? 3 : ((hasShiftRow || hasSpill) ? 4 : 5)
         let visibleEvents = Array(schedule.events.prefix(maxTabs))
         let overflowCount = max(0, schedule.events.count - visibleEvents.count)
 
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(baseSurface)
-            RoundedRectangle(cornerRadius: 8)
+        ZStack(alignment: .top) {
+            RoundedRectangle(cornerRadius: 10)
                 .fill(cellBg)
-            RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(borderColor, lineWidth: borderWidth)
+            if borderWidth > 0 {
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(borderColor, lineWidth: borderWidth)
+            }
 
-            VStack(alignment: .leading, spacing: 2) {
-                // Top row: Date number + Shift short-code badge
-                HStack(spacing: 2) {
-                    ZStack {
-                        if isToday {
-                            Circle()
-                                .fill(ShiftPalette.brandPrimary(isDark: isDark))
-                                .frame(width: 19, height: 19)
-                        }
-                        Text("\(day.day)")
-                            .font(.system(size: 11, weight: (isToday || shift != nil) ? .bold : .medium))
-                            .foregroundStyle(isToday ? (isDark ? Color(argb: 0xFF00344A) : .white) : .primary)
+            VStack(alignment: .center, spacing: 3) {
+                // 1. Bigger, centered date number
+                ZStack {
+                    if isToday {
+                        Circle()
+                            .fill(ShiftPalette.brandPrimary(isDark: isDark))
+                            .frame(width: 26, height: 26)
                     }
-                    Spacer(minLength: 1)
-                    if let shift {
-                        let bg = ShiftPalette.shiftBadgeBackground(hex: shift.colorHex, isDark: isDark)
-                        let fg = ShiftPalette.readableOnColor(hex: shift.colorHex)
-                        HStack(spacing: 1.5) {
-                            if shift.isOvernight {
-                                Image(systemName: "moon.fill")
-                                    .font(.system(size: 6.5))
-                            }
-                            Text(shift.shortCode)
-                                .font(.system(size: 8, weight: .bold))
-                                .lineLimit(1)
-                        }
-                        .foregroundStyle(fg)
-                        .padding(.horizontal, 3.5)
-                        .padding(.vertical, 1.5)
-                        .background(RoundedRectangle(cornerRadius: 4).fill(bg))
-                    }
+                    Text("\(day.day)")
+                        .font(.system(size: 15, weight: isToday ? .bold : (shift != nil ? .semibold : .medium), design: .rounded))
+                        .foregroundStyle(isToday ? (isDark ? Color(argb: 0xFF00344A) : .white) : .primary)
                 }
+                .frame(height: 26)
 
-                // Secondary tag pill and/or overnight spillover cue
-                if (tagCode != nil && !tagCode!.isEmpty) || schedule.overnightSpilloverFromPreviousDay != nil {
+                // 2. Centered shift capsule + optional secondary tag directly below the date
+                if hasShiftRow {
                     HStack(spacing: 2) {
+                        if let shift {
+                            let bg = ShiftPalette.shiftBadgeBackground(hex: shift.colorHex, isDark: isDark)
+                            let fg = ShiftPalette.readableOnColor(hex: shift.colorHex)
+                            HStack(spacing: 1.5) {
+                                if shift.isOvernight {
+                                    Image(systemName: "moon.fill")
+                                        .font(.system(size: 6.5))
+                                }
+                                Text(shift.shortCode)
+                                    .font(.system(size: 8.5, weight: .bold))
+                                    .lineLimit(1)
+                            }
+                            .foregroundStyle(fg)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1.5)
+                            .background(Capsule().fill(bg))
+                        }
                         if let code = tagCode, !code.isEmpty, let hex = tagColor {
                             Text(code)
                                 .font(.system(size: 7.5, weight: .heavy))
                                 .foregroundStyle(ShiftPalette.readableOnColor(hex: hex))
-                                .padding(.horizontal, 3)
-                                .padding(.vertical, 0.5)
-                                .background(RoundedRectangle(cornerRadius: 3).fill(Color(argb: hex)))
-                        }
-                        if let spill = schedule.overnightSpilloverFromPreviousDay {
-                            Text("→\(ShiftTimeUtils.formatMinute(spill.endMinute))")
-                                .font(.system(size: 7.5, weight: .medium))
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 1)
+                                .background(Capsule().fill(Color(argb: hex)))
                         }
                     }
                 }
 
-                // Stacked color-coded event tabs
+                // Subtle centered overnight spillover cue
+                if let spill = schedule.overnightSpilloverFromPreviousDay {
+                    Text("→\(ShiftTimeUtils.formatMinute(spill.endMinute))")
+                        .font(.system(size: 7.5, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
+                // 3. Centered color-coded event pills stacked below the shift
                 ForEach(visibleEvents) { ev in
                     let bg = ShiftPalette.eventPillBackground(hex: ev.colorHex, isDark: isDark)
                     let fg = ShiftPalette.readableOnColor(hex: ev.colorHex)
@@ -174,24 +177,25 @@ private struct MonthDayCell: View {
                         .foregroundStyle(fg)
                         .lineLimit(1)
                         .truncationMode(.tail)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 3)
-                        .padding(.vertical, 1.5)
-                        .background(RoundedRectangle(cornerRadius: 4).fill(bg))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 2)
+                        .background(RoundedRectangle(cornerRadius: 5).fill(bg))
                 }
 
                 if overflowCount > 0 {
-                    Text("+\(overflowCount) more")
-                        .font(.system(size: 8, weight: .semibold))
+                    Text("+\(overflowCount)")
+                        .font(.system(size: 8.5, weight: .semibold))
                         .foregroundStyle(.secondary)
-                        .padding(.leading, 2)
                 }
 
                 Spacer(minLength: 0)
             }
-            .padding(3.5)
+            .padding(.horizontal, 3)
+            .padding(.vertical, 4)
         }
-        .opacity(isCurrentMonth ? 1.0 : 0.45)
+        .opacity(isCurrentMonth ? 1.0 : 0.38)
         .contentShape(Rectangle())
     }
 }
