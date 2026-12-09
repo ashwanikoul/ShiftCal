@@ -22,7 +22,7 @@ struct ContentView: View {
                 let dx = value.translation.width
                 let dy = value.translation.height
                 guard abs(dx) > 55, abs(dx) > abs(dy) * 1.25 else { return }
-                if dx > 0 {
+                if dx < 0 {
                     store.nextPeriod()
                 } else {
                     store.previousPeriod()

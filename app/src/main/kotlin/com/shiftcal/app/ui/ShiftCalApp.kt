@@ -240,8 +240,8 @@ fun ShiftCalApp(
                             .weight(1f),
                     ) {
                         val periodSwipeModifier = Modifier.calendarPeriodSwipe(
-                            onSwipeRightNext = { viewModel.nextPeriod() },
-                            onSwipeLeftPrevious = { viewModel.previousPeriod() },
+                            onSwipeLeftNext = { viewModel.nextPeriod() },
+                            onSwipeRightPrevious = { viewModel.previousPeriod() },
                         )
 
                         when (state.viewMode) {
@@ -410,11 +410,11 @@ fun ShiftCalApp(
 }
 
 private fun Modifier.calendarPeriodSwipe(
-    onSwipeRightNext: () -> Unit,
-    onSwipeLeftPrevious: () -> Unit,
+    onSwipeLeftNext: () -> Unit,
+    onSwipeRightPrevious: () -> Unit,
 ): Modifier = composed {
-    val currentRight by rememberUpdatedState(onSwipeRightNext)
-    val currentLeft by rememberUpdatedState(onSwipeLeftPrevious)
+    val currentLeft by rememberUpdatedState(onSwipeLeftNext)
+    val currentRight by rememberUpdatedState(onSwipeRightPrevious)
     pointerInput(Unit) {
         val thresholdPx = 64.dp.toPx()
         var totalDragX = 0f
@@ -426,8 +426,8 @@ private fun Modifier.calendarPeriodSwipe(
             onDragCancel = { totalDragX = 0f },
             onDragEnd = {
                 when {
-                    totalDragX >= thresholdPx -> currentRight()
                     totalDragX <= -thresholdPx -> currentLeft()
+                    totalDragX >= thresholdPx -> currentRight()
                 }
                 totalDragX = 0f
             },
