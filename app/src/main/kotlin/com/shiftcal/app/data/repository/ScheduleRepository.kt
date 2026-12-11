@@ -477,7 +477,7 @@ class ScheduleRepository(
 
     private fun buildShiftDescription(shortCode: String, secondaryTag: String?, notes: String): String {
         val parts = mutableListOf<String>()
-        parts.add("ShiftCal [$shortCode]")
+        parts.add("CalendarS [$shortCode]")
         if (!secondaryTag.isNullOrBlank()) parts.add("Tag: $secondaryTag")
         if (notes.isNotBlank()) parts.add(notes)
         return parts.joinToString("\n")

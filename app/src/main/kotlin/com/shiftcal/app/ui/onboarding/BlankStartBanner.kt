@@ -53,7 +53,7 @@ fun BlankStartSetupBanner(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Welcome to ShiftCal",
+                    text = "Welcome to CalendarS",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )

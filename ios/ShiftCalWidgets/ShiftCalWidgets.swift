@@ -121,7 +121,7 @@ struct TodayCalendarTileWidget: Widget {
             TodayTileWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("ShiftCal Today")
+        .configurationDisplayName("CalendarS Today")
         .description("Live weekday, date, and today's shift at a glance.")
         .supportedFamilies([.systemSmall])
     }
@@ -185,7 +185,7 @@ struct MonthlyGlanceWidget: Widget {
             MonthlyGlanceWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("ShiftCal Month Grid")
+        .configurationDisplayName("CalendarS Month Grid")
         .description("Glanceable monthly calendar colored by your shifts.")
         .supportedFamilies([.systemMedium, .systemLarge])
     }
@@ -264,7 +264,7 @@ struct UpcomingShiftsWidget: Widget {
             UpcomingShiftsWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("ShiftCal Upcoming")
+        .configurationDisplayName("CalendarS Upcoming")
         .description("Next days of your shifts and Google Calendar events.")
         .supportedFamilies([.systemMedium, .systemLarge])
     }

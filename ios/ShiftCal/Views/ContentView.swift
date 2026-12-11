@@ -396,7 +396,7 @@ private struct BlankStartBanner: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Welcome to ShiftCal")
+                Text("Welcome to CalendarS")
                     .font(.subheadline.weight(.bold))
                 Spacer()
                 Button(action: onDismiss) {

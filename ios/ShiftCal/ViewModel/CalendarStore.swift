@@ -598,7 +598,7 @@ final class CalendarStore: ObservableObject {
     }
 
     private func buildShiftNotes(shortCode: String, tag: String?, notes: String) -> String {
-        var parts = ["ShiftCal [\(shortCode)]"]
+        var parts = ["CalendarS [\(shortCode)]"]
         if let tag, !tag.isEmpty { parts.append("Tag: \(tag)") }
         if !notes.isEmpty { parts.append(notes) }
         return parts.joined(separator: "\n")

@@ -23,16 +23,16 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Generate ShiftCal.xcodeproj
+      - name: Generate CalendarS.xcodeproj
         working-directory: ios
         run: xcodegen generate
 
-      - name: Build ShiftCal iOS App + WidgetKit Extension
+      - name: Build CalendarS iOS App + WidgetKit Extension
         working-directory: ios
         run: |
           xcodebuild build \
-            -project ShiftCal.xcodeproj \
-            -scheme ShiftCal \
+            -project CalendarS.xcodeproj \
+            -scheme CalendarS \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO

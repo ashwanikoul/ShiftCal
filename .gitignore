@@ -15,5 +15,6 @@ local.properties
 ios/ShiftCalCore/.build/
 ios/ShiftCalCore/.swiftpm/
 ios/ShiftCal.xcodeproj/
+ios/CalendarS.xcodeproj/
 ios/DerivedData/
 ios_gen_icon.swift
